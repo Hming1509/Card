@@ -14,7 +14,8 @@
 // (Lưu ý: Nếu bạn chưa kịp thay dòng dưới, hệ thống vẫn tự động nhận diện
 //  đường dẫn card.html gửi lên từ trang create.html của bạn!)
 // ============================================================================
-const CARD_PAGE_URL = "https://TEN-CUA-BAN.github.io/TEN-REPO/card.html";
+// Địa chỉ gốc ngắn gọn mở thiệp trên GitHub Pages (không lộ đuôi .html)
+const CARD_PAGE_URL = "https://hming1509.github.io/Congratulation-Card/";
 
 // Tên tab trang tính lưu dữ liệu trong Google Sheets
 const SHEET_NAME = "Cards";
@@ -357,8 +358,7 @@ function sendGreetingCardEmail_(info) {
     '              </tr>' +
     '            </table>' +
     '            <div style="padding-top:20px;border-top:1px dashed #F3D5C1;font-size:12px;line-height:1.6;color:#9A725E;">' +
-    '              Nếu nút bấm không hoạt động, bạn có thể mở trực tiếp đường dẫn sau:<br>' +
-    '              <a href="' + safeUrl + '" target="_blank" style="color:#D95F2B;word-break:break-all;">' + safeUrl + '</a>' +
+    '              Nếu nút bấm không hiển thị, bạn có thể <a href="' + safeUrl + '" target="_blank" style="color:#D95F2B;font-weight:600;text-decoration:underline;">bấm vào đây để mở thiệp trực tiếp trên trình duyệt</a>.' +
     '            </div>' +
     '          </td>' +
     '        </tr>' +

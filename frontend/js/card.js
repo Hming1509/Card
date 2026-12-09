@@ -500,6 +500,41 @@ function getSampleCardData() {
   };
 }
 
+function slugifyVietnamese(str) {
+  return String(str || "ban")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 32) || "ban";
+}
+
+function extractCardIdFromLocation() {
+  const params = new URLSearchParams(window.location.search);
+  const queryId = (params.get("id") || "").trim();
+  if (queryId) return queryId;
+
+  const rawHash = decodeURIComponent(window.location.hash || "").replace(/^#/, "").trim();
+  if (!rawHash) return "";
+  if (rawHash.includes("--")) {
+    return rawHash.split("--").pop().trim();
+  }
+  return rawHash;
+}
+
+function beautifyBrowserAddressBar(cardId, recipientName) {
+  if (!cardId || window.location.protocol === "file:") return;
+  try {
+    const slug = slugifyVietnamese(recipientName);
+    const cleanPath = window.location.pathname.replace(/index\.html$/i, "");
+    const prettyUrl = `${cleanPath}#thiep-gui-${slug}--${encodeURIComponent(cardId)}`;
+    window.history.replaceState({ cardId }, "", prettyUrl);
+  } catch (_) {}
+}
+
 async function hydrateCardUI(data) {
   const recipient = data.recipient_name || "Bạn";
   const title = data.title || "Lời Chúc Đặc Biệt";
@@ -510,6 +545,10 @@ async function hydrateCardUI(data) {
 
   document.title = `Gửi ${recipient} — ${title} ✨`;
   promptRecipientName.textContent = recipient;
+
+  if (data.id) {
+    beautifyBrowserAddressBar(data.id, recipient);
+  }
 
   cardRecipient.textContent = recipient;
   cardTitle.textContent = title;
@@ -550,7 +589,7 @@ function showFallback(titleText, descText) {
 
 async function initCardLoader() {
   const params = new URLSearchParams(window.location.search);
-  const cardId = (params.get("id") || "").trim();
+  const cardId = extractCardIdFromLocation();
 
   if (params.get("demo") === "1" || cardId.toUpperCase() === "DEMO") {
     await new Promise((r) => setTimeout(r, 420));

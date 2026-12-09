@@ -25,9 +25,15 @@ const resultBox = document.getElementById("resultBox");
 const resultStatusLabel = document.getElementById("resultStatusLabel");
 const resultIdBadge = document.getElementById("resultIdBadge");
 const generatedLinkInput = document.getElementById("generatedLinkInput");
+const sealedTicketTitle = document.getElementById("sealedTicketTitle");
 const copyLinkBtn = document.getElementById("copyLinkBtn");
 const copyBtnText = document.getElementById("copyBtnText");
+const copyRawUrlBtn = document.getElementById("copyRawUrlBtn");
+const copyRawBtnText = document.getElementById("copyRawBtnText");
 const previewCardLink = document.getElementById("previewCardLink");
+
+let lastRecipientForCopy = "";
+let lastTitleForCopy = "";
 const resetFormBtn = document.getElementById("resetFormBtn");
 const toastContainer = document.getElementById("toastContainer");
 
@@ -257,12 +263,24 @@ function formatDisplayDate(isoOrRaw) {
   return isoOrRaw;
 }
 
-// Suy luận đường dẫn card.html cùng thư mục với create.html
+// Suy luận đường dẫn mở thiệp ngắn gọn nhất (trỏ thẳng về trang gốc không lộ /frontend/card.html)
 function buildLocalCardBaseUrl() {
-  const url = new URL("card.html", window.location.href);
-  url.search = "";
-  url.hash = "";
-  return url.toString();
+  if (window.location.protocol === "file:") {
+    const filePath = window.location.pathname;
+    const relTarget = /\/create\/index\.html$/i.test(filePath) ? "../index.html" : "./card.html";
+    const localUrl = new URL(relTarget, window.location.href);
+    localUrl.search = "";
+    localUrl.hash = "";
+    return localUrl.toString();
+  }
+
+  const path = window.location.pathname;
+  const base = /\/(create|frontend)(\/|$)/i.test(path)
+    ? new URL("../", window.location.href)
+    : new URL("./", window.location.href);
+  base.search = "";
+  base.hash = "";
+  return base.toString();
 }
 
 // Trạng thái Loading trên nút bấm
@@ -306,22 +324,28 @@ function validateForm() {
   return true;
 }
 
-// Hiển thị kết quả sau khi tạo thành công
+// Hiển thị kết quả sau khi tạo thành công (ẩn đường dẫn URL thô)
 function displayResult(cardId, cardUrl, mode, isDemoLocal = false) {
-  resultIdBadge.textContent = `ID: ${cardId}`;
+  lastRecipientForCopy = recipientNameEl.value.trim() || "bạn";
+  lastTitleForCopy = titleEl.value.trim() || "Lời Chúc Đặc Biệt";
+
+  resultIdBadge.textContent = `Mã: ${cardId}`;
   generatedLinkInput.value = cardUrl;
   previewCardLink.href = cardUrl;
+  sealedTicketTitle.textContent = `Thiệp gửi ${lastRecipientForCopy} — "${lastTitleForCopy}"`;
 
   if (isDemoLocal) {
-    resultStatusLabel.textContent = "✦ Link xem thử cục bộ (Demo)";
+    resultStatusLabel.textContent = "✦ Thiệp xem thử cục bộ (Demo)";
   } else if (mode === "email") {
     resultStatusLabel.textContent = "✓ Đã lưu & gửi Email thành công!";
   } else {
-    resultStatusLabel.textContent = "✓ Đã tạo Link Thiệp thành công!";
+    resultStatusLabel.textContent = "✓ Đã niêm phong Thiệp thành công!";
   }
 
   copyLinkBtn.classList.remove("copied");
-  copyBtnText.textContent = "Copy Link";
+  copyBtnText.textContent = "✨ Sao chép Lời mời & Thiệp";
+  copyRawUrlBtn.classList.remove("copied");
+  copyRawBtnText.textContent = "🔗 Chỉ chép link gọn";
   resultBox.classList.add("is-visible");
   resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
@@ -404,29 +428,75 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
-// 7. Sao chép Link kèm hiệu ứng "Đã sao chép!"
+// 7. Sao chép Lời mời & Rich Link (tự ẩn URL dưới chữ trên app hỗ trợ HTML + hiện thẻ đẹp trên Zalo/Messenger)
+async function copyTextWithFallback(plainText, htmlText) {
+  if (navigator.clipboard && window.isSecureContext) {
+    if (htmlText && typeof window.ClipboardItem === "function" && navigator.clipboard.write) {
+      try {
+        const item = new ClipboardItem({
+          "text/plain": new Blob([plainText], { type: "text/plain" }),
+          "text/html": new Blob([htmlText], { type: "text/html" })
+        });
+        await navigator.clipboard.write([item]);
+        return;
+      } catch (_) {}
+    }
+    await navigator.clipboard.writeText(plainText);
+    return;
+  }
+
+  const tempArea = document.createElement("textarea");
+  tempArea.value = plainText;
+  tempArea.style.position = "fixed";
+  tempArea.style.opacity = "0";
+  document.body.appendChild(tempArea);
+  tempArea.select();
+  document.execCommand("copy");
+  tempArea.remove();
+}
+
 copyLinkBtn.addEventListener("click", async () => {
   const urlToCopy = generatedLinkInput.value;
   if (!urlToCopy) return;
 
+  const recipient = lastRecipientForCopy || "bạn";
+  const title = lastTitleForCopy || "Lời Chúc Đặc Biệt";
+  const plainInvite = `💌 Gửi ${recipient} một tấm thiệp "${title}" — chạm để mở phong bì nhé:\n${urlToCopy}`;
+  const richHtmlInvite =
+    `💌 Gửi <strong>${escapeHtml(recipient)}</strong>: ` +
+    `<a href="${escapeHtml(urlToCopy)}">✨ Chạm để mở tấm thiệp "${escapeHtml(title)}" dành riêng cho bạn</a>`;
+
   try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(urlToCopy);
-    } else {
-      generatedLinkInput.select();
-      document.execCommand("copy");
-    }
+    await copyTextWithFallback(plainInvite, richHtmlInvite);
     copyLinkBtn.classList.add("copied");
-    copyBtnText.textContent = "Đã sao chép!";
-    showToast("Đã sao chép đường dẫn thiệp vào bộ nhớ tạm!", "success");
+    copyBtnText.textContent = "✓ Đã sao chép thiệp!";
+    showToast("Đã sao chép lời mời kèm thiệp! Hãy dán gửi qua Zalo, Messenger hoặc Email.", "success");
 
     setTimeout(() => {
       copyLinkBtn.classList.remove("copied");
-      copyBtnText.textContent = "Copy Link";
+      copyBtnText.textContent = "✨ Sao chép Lời mời & Thiệp";
     }, 2600);
   } catch (_) {
-    generatedLinkInput.select();
-    showToast("Hãy nhấn Ctrl+C để sao chép đường dẫn.", "info");
+    showToast("Không thể truy cập bộ nhớ tạm trên trình duyệt này.", "error");
+  }
+});
+
+copyRawUrlBtn.addEventListener("click", async () => {
+  const urlToCopy = generatedLinkInput.value;
+  if (!urlToCopy) return;
+
+  try {
+    await copyTextWithFallback(urlToCopy, null);
+    copyRawUrlBtn.classList.add("copied");
+    copyRawBtnText.textContent = "✓ Đã sao chép!";
+    showToast("Đã sao chép đường dẫn rút gọn!", "success");
+
+    setTimeout(() => {
+      copyRawUrlBtn.classList.remove("copied");
+      copyRawBtnText.textContent = "🔗 Chỉ chép link gọn";
+    }, 2400);
+  } catch (_) {
+    showToast("Không thể sao chép tự động.", "error");
   }
 });
 

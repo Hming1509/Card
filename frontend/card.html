@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bạn Có Một Tấm Thiệp Chúc Mừng ✨</title>
+  <meta name="description" content="Chạm để mở niêm phong chiếc phong bì pha lê và đọc lời nhắn ấm áp dành riêng cho bạn." />
+
+  <!-- Open Graph / Thẻ xem trước sang trọng khi chia sẻ qua Zalo, Messenger, Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Thiệp Pha Lê Tương Tác" />
+  <meta property="og:title" content="✨ Bạn Có Một Tấm Thiệp Chúc Mừng Đặc Biệt" />
+  <meta property="og:description" content="Chạm vào thẻ này để mở niêm phong phong bì pha lê và đọc lời nhắn ấm áp dành riêng cho bạn." />
+  <meta property="og:image" content="https://hming1509.github.io/Congratulation-Card/frontend/assets/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="✨ Bạn Có Một Tấm Thiệp Chúc Mừng Đặc Biệt" />
+  <meta name="twitter:description" content="Chạm vào thẻ này để mở niêm phong phong bì pha lê và đọc lời nhắn ấm áp dành riêng cho bạn." />
+  <meta name="twitter:image" content="https://hming1509.github.io/Congratulation-Card/frontend/assets/og-preview.png" />
+
+  <!-- Google Fonts: Playfair Display, Dancing Script & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/card.css" />
+</head>
+<body>
+  <!-- Nền Fluid Mesh Gradient / Aurora Cam Pastel -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+  </div>
+  <div class="aurora-grain" aria-hidden="true"></div>
+
+  <!-- Canvas hạt sáng lấp lánh & pháo giấy mềm mại -->
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <main class="stage">
+    <!-- 1. Hiệu ứng Loading Kính Mờ -->
+    <div id="glassLoader" class="glass-loader" role="status" aria-live="polite">
+      <div class="loader-orb" aria-hidden="true"></div>
+      <p class="loader-text">Đang tải lời chúc dành riêng cho bạn...</p>
+    </div>
+
+    <!-- 2. Thông báo dự phòng khi không tìm thấy ID hoặc mở trực tiếp file -->
+    <div id="fallbackPanel" class="fallback-panel">
+      <h1 id="fallbackTitle" class="fallback-title">Chưa tìm thấy mã thiệp</h1>
+      <p id="fallbackDesc" class="fallback-desc">
+        Đường dẫn này chưa có mã định danh <code>?id=...</code> hoặc thiệp không tồn tại. Bạn vẫn có thể trải nghiệm ngay hiệu ứng mở thiệp mẫu bên dưới!
+      </p>
+      <button type="button" id="loadSampleBtn" class="demo-btn">
+        ✨ Xem Thiệp Mẫu Ngay
+      </button>
+    </div>
+
+    <!-- 3. Không gian 3D đồng nhất: Phong bì Liquid Glass + Tờ thiệp duy nhất -->
+    <div id="cardExperience" class="card-experience">
+      <!-- LỚP 1: Mặt lưng phong bì (z-index: 1) -->
+      <div id="envBackLayer" class="env-layer env-back-layer" aria-hidden="true"></div>
+
+      <!-- LỚP 2 -> 30: Tờ thiệp duy nhất (nằm trong phong bì -> rút lên -> bay tới trước mặt) -->
+      <article id="readingCard" class="reading-card" aria-modal="true" role="dialog">
+        <button
+          type="button"
+          id="closeCardBtn"
+          class="close-card-btn"
+          aria-label="Đóng thiệp và cất lại vào phong bì"
+          title="Cất thiệp vào phong bì"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+
+        <header class="card-header">
+          <div class="card-sparkle-ornament">✦ Special Wishes ✦</div>
+          <h1 id="cardTitle" class="card-main-title">Chúc Mừng Sinh Nhật</h1>
+          <p class="card-recipient-line">
+            Thân gửi <strong id="cardRecipient">Người thương quý</strong>
+          </p>
+        </header>
+
+        <div class="card-body-scroll">
+          <p id="cardMessage" class="card-message-text"></p>
+          <div id="cardMemoryWrap" class="card-memory-wrap">
+            <figure id="cardMemoryPolaroid" class="card-memory-polaroid" title="Chạm để xem ảnh lớn">
+              <img id="cardMemoryImg" class="card-memory-img" alt="Hình ảnh kỷ niệm" />
+            </figure>
+          </div>
+        </div>
+
+        <footer class="card-footer">
+          <div class="card-date-block">
+            <span id="cardDate" class="card-date-value">--/--/----</span>
+          </div>
+
+          <div class="card-signature-block">
+            <span class="card-meta-caption">Người gửi</span>
+            <div id="cardSender" class="card-signature-name">Thân mến</div>
+          </div>
+        </footer>
+      </article>
+
+      <!-- LỚP 3: Mặt trước gấp chéo phong bì đã cắt gọn & bo tròn vai (z-index: 3) -->
+      <div id="envFrontLayer" class="env-layer env-front-layer" aria-hidden="true">
+        <div class="env-front-frost"></div>
+        <svg viewBox="0 0 380 252" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="leftFoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFFDFB" stop-opacity="0.86" />
+              <stop offset="100%" stop-color="#FFD8BC" stop-opacity="0.76" />
+            </linearGradient>
+            <linearGradient id="rightFoldGrad" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FFFDFB" stop-opacity="0.84" />
+              <stop offset="100%" stop-color="#FFCEA6" stop-opacity="0.74" />
+            </linearGradient>
+            <linearGradient id="bottomFoldGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92" />
+              <stop offset="100%" stop-color="#FFE2CE" stop-opacity="0.84" />
+            </linearGradient>
+          </defs>
+          <!-- Nếp gấp trái ôm gọn theo góc bo R=24 -->
+          <path
+            d="M 0,24 Q 0,11 9,6 L 194,132 L 9,246 Q 0,241 0,228 Z"
+            fill="url(#leftFoldGrad)"
+            stroke="rgba(255,255,255,0.68)"
+            stroke-width="1.2"
+          />
+          <!-- Nếp gấp phải ôm gọn theo góc bo R=24 -->
+          <path
+            d="M 380,24 Q 380,11 371,6 L 186,132 L 371,246 Q 380,241 380,228 Z"
+            fill="url(#rightFoldGrad)"
+            stroke="rgba(255,255,255,0.68)"
+            stroke-width="1.2"
+          />
+          <!-- Nếp gấp đáy bo cong mềm -->
+          <path
+            d="M 8,246 L 172,123 Q 190,110 208,123 L 372,246 Q 364,252 356,252 L 24,252 Q 16,252 8,246 Z"
+            fill="url(#bottomFoldGrad)"
+            stroke="rgba(255,255,255,0.85)"
+            stroke-width="1.4"
+          />
+        </svg>
+        <div class="env-sheen"></div>
+      </div>
+
+      <!-- LỚP 4: Nắp miệng phong bì đã gọt bỏ tai nhọn & bo tròn mềm mại 2 đầu vai -->
+      <div id="envFlapLayer" class="env-layer env-flap-layer" aria-hidden="true">
+        <div id="envFlap" class="env-flap">
+          <svg viewBox="0 0 380 145" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="topFlapGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stop-color="#FFFDFB" stop-opacity="0.97" />
+                <stop offset="100%" stop-color="#FFD9BF" stop-opacity="0.93" />
+              </linearGradient>
+            </defs>
+            <!-- Đường viền vai nắp bắt đầu từ (9, 6) bo mượt lên cạnh trên (24, 1) -> (356, 1) -> (371, 6), tuyệt đối không lòi góc thừa -->
+            <path
+              d="M 9,6 Q 15,1 25,1 L 355,1 Q 365,1 371,6 L 208,129 Q 190,143 172,129 Z"
+              fill="url(#topFlapGrad)"
+              stroke="rgba(255,255,255,0.9)"
+              stroke-width="1.4"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+      </div>
+
+      <!-- LỚP 5: Con dấu phát sáng -->
+      <div id="envSealLayer" class="env-layer env-seal-layer" aria-hidden="true">
+        <div id="envSeal" class="env-seal">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Vùng nhận tương tác click / hover trên phong bì -->
+      <div
+        id="envelopeHitArea"
+        class="envelope-hit-area"
+        role="button"
+        tabindex="0"
+        aria-label="Chạm để mở phong bì thư"
+      ></div>
+
+      <!-- Dòng nhắc dưới phong bì -->
+      <p id="envelopePrompt" class="envelope-prompt">
+        Gửi <strong id="promptRecipientName">Bạn</strong> - Chạm để mở thư
+      </p>
+    </div>
+
+    <!-- Lightbox xem ảnh kỷ niệm kích thước lớn -->
+    <div id="photoLightbox" class="photo-lightbox" aria-hidden="true">
+      <img id="photoLightboxImg" class="photo-lightbox-img" alt="Ảnh kỷ niệm phóng to" />
+    </div>
+  </main>
+  <script src="./config.js"></script>
+  <script src="./js/card.js"></script>
+</body>
+</html>
