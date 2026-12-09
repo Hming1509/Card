@@ -256,10 +256,46 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--ink-primary);
   padding-left: 2px;
+}
+
+.salutation-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(255, 238, 226, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow: inset 0 1px 3px rgba(176, 86, 38, 0.08);
+  gap: 2px;
+}
+
+.salutation-pill {
+  font-family: var(--font-sans);
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  padding: 3px 10px;
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.salutation-pill:hover {
+  color: var(--ink-primary);
+}
+
+.salutation-pill.active {
+  background: #ffffff;
+  color: #c94e1c;
+  box-shadow: 0 2px 7px rgba(186, 88, 38, 0.14);
 }
 
 .required-mark {

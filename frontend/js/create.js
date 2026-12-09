@@ -34,6 +34,7 @@ const previewCardLink = document.getElementById("previewCardLink");
 
 let lastRecipientForCopy = "";
 let lastTitleForCopy = "";
+let lastSalutationForCopy = "Thân gửi";
 const resetFormBtn = document.getElementById("resetFormBtn");
 const toastContainer = document.getElementById("toastContainer");
 
@@ -45,6 +46,7 @@ const changePhotoBtn = document.getElementById("changePhotoBtn");
 const removePhotoBtn = document.getElementById("removePhotoBtn");
 
 let currentMode = "email"; // "email" | "link"
+let selectedSalutation = "Thân gửi"; // "Thân gửi" | "Kính gửi"
 let selectedImageDataUrl = ""; // Chuỗi ảnh kỷ niệm đã tối ưu sắc nét
 
 // 1. Tự động điền ngày hiện tại theo múi giờ máy người dùng
@@ -62,7 +64,18 @@ messageEl.addEventListener("input", () => {
   charCountEl.textContent = `${messageEl.value.length} / 1200`;
 });
 
-// 3. Chọn nhanh tiêu đề gợi ý
+// 3. Chọn nhanh tiêu đề gợi ý & chuyển đổi lời chào (Thân gửi / Kính gửi)
+document.querySelectorAll(".salutation-pill").forEach((pill) => {
+  pill.addEventListener("click", () => {
+    selectedSalutation = pill.dataset.salutation || "Thân gửi";
+    document.querySelectorAll(".salutation-pill").forEach((btn) => {
+      const isSelected = btn === pill;
+      btn.classList.toggle("active", isSelected);
+      btn.setAttribute("aria-checked", String(isSelected));
+    });
+  });
+});
+
 document.querySelectorAll(".chip-btn").forEach((chip) => {
   chip.addEventListener("click", () => {
     titleEl.value = chip.dataset.title || "";
@@ -328,11 +341,12 @@ function validateForm() {
 function displayResult(cardId, cardUrl, mode, isDemoLocal = false) {
   lastRecipientForCopy = recipientNameEl.value.trim() || "bạn";
   lastTitleForCopy = titleEl.value.trim() || "Lời Chúc Đặc Biệt";
+  lastSalutationForCopy = selectedSalutation || "Thân gửi";
 
   resultIdBadge.textContent = `Mã: ${cardId}`;
   generatedLinkInput.value = cardUrl;
   previewCardLink.href = cardUrl;
-  sealedTicketTitle.textContent = `Thiệp gửi ${lastRecipientForCopy} — "${lastTitleForCopy}"`;
+  sealedTicketTitle.textContent = `${lastSalutationForCopy} ${lastRecipientForCopy} — "${lastTitleForCopy}"`;
 
   if (isDemoLocal) {
     resultStatusLabel.textContent = "✦ Thiệp xem thử cục bộ (Demo)";
@@ -356,6 +370,7 @@ form.addEventListener("submit", async (event) => {
   if (!validateForm()) return;
 
   const payload = {
+    salutation: selectedSalutation,
     recipient_name: recipientNameEl.value.trim(),
     title: titleEl.value.trim() || "Lời Chúc Đặc Biệt",
     message: messageEl.value.trim(),
@@ -461,9 +476,10 @@ copyLinkBtn.addEventListener("click", async () => {
 
   const recipient = lastRecipientForCopy || "bạn";
   const title = lastTitleForCopy || "Lời Chúc Đặc Biệt";
-  const plainInvite = `💌 Gửi ${recipient} một tấm thiệp "${title}" — chạm để mở phong bì nhé:\n${urlToCopy}`;
+  const salutation = lastSalutationForCopy || "Thân gửi";
+  const plainInvite = `💌 ${salutation} ${recipient} một tấm thiệp "${title}" — chạm để mở phong bì nhé:\n${urlToCopy}`;
   const richHtmlInvite =
-    `💌 Gửi <strong>${escapeHtml(recipient)}</strong>: ` +
+    `💌 ${escapeHtml(salutation)} <strong>${escapeHtml(recipient)}</strong>: ` +
     `<a href="${escapeHtml(urlToCopy)}">✨ Chạm để mở tấm thiệp "${escapeHtml(title)}" dành riêng cho bạn</a>`;
 
   try {

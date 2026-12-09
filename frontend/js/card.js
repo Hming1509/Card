@@ -26,6 +26,7 @@ const promptRecipientName = document.getElementById("promptRecipientName");
 
 const readingCard = document.getElementById("readingCard");
 const closeCardBtn = document.getElementById("closeCardBtn");
+const cardSalutation = document.getElementById("cardSalutation");
 const cardRecipient = document.getElementById("cardRecipient");
 const cardTitle = document.getElementById("cardTitle");
 const cardMessage = document.getElementById("cardMessage");
@@ -525,17 +526,19 @@ function extractCardIdFromLocation() {
   return rawHash;
 }
 
-function beautifyBrowserAddressBar(cardId, recipientName) {
+function beautifyBrowserAddressBar(cardId, recipientName, salutation) {
   if (!cardId || window.location.protocol === "file:") return;
   try {
+    const prefixSlug = slugifyVietnamese(salutation || "Thân gửi");
     const slug = slugifyVietnamese(recipientName);
     const cleanPath = window.location.pathname.replace(/index\.html$/i, "");
-    const prettyUrl = `${cleanPath}#thiep-gui-${slug}--${encodeURIComponent(cardId)}`;
+    const prettyUrl = `${cleanPath}#${prefixSlug}-${slug}--${encodeURIComponent(cardId)}`;
     window.history.replaceState({ cardId }, "", prettyUrl);
   } catch (_) {}
 }
 
 async function hydrateCardUI(data) {
+  const salutation = String(data.salutation || "Thân gửi").trim() || "Thân gửi";
   const recipient = data.recipient_name || "Bạn";
   const title = data.title || "Lời Chúc Đặc Biệt";
   const message = data.message || "";
@@ -543,13 +546,16 @@ async function hydrateCardUI(data) {
   const dateStr = data.date || "";
   const imageData = String(data.image_data || "").trim();
 
-  document.title = `Gửi ${recipient} — ${title} ✨`;
+  document.title = "Thông điệp";
   promptRecipientName.textContent = recipient;
 
   if (data.id) {
-    beautifyBrowserAddressBar(data.id, recipient);
+    beautifyBrowserAddressBar(data.id, recipient, salutation);
   }
 
+  if (cardSalutation) {
+    cardSalutation.textContent = salutation;
+  }
   cardRecipient.textContent = recipient;
   cardTitle.textContent = title;
   cardMessage.textContent = message;
