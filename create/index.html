@@ -43,40 +43,70 @@
         <!-- Hàng 1: Người nhận & Ngày tháng -->
         <div class="form-row">
           <div class="field-group">
-            <div class="field-label">
-              <label for="recipient_name">
-                <span>Tên người nhận <span class="required-mark">*</span></span>
-              </label>
-              <div class="salutation-switch" role="radiogroup" aria-label="Chọn lời chào mở đầu">
+            <label class="field-label" for="recipient_name">
+              <span>Tên người nhận <span class="required-mark">*</span></span>
+            </label>
+
+            <div id="recipientCombo" class="recipient-combo">
+              <!-- Dropdown thả xuống Liquid Glass chọn lời chào -->
+              <div id="salutationDropdown" class="salutation-dropdown">
                 <button
                   type="button"
-                  class="salutation-pill active"
-                  data-salutation="Thân gửi"
-                  role="radio"
-                  aria-checked="true"
+                  id="salutationTrigger"
+                  class="salutation-trigger"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-label="Chọn lời chào mở đầu"
                 >
-                  Thân gửi
+                  <span id="salutationLabel">Thân gửi</span>
+                  <svg class="salutation-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6"></path>
+                  </svg>
                 </button>
-                <button
-                  type="button"
-                  class="salutation-pill"
-                  data-salutation="Kính gửi"
-                  role="radio"
-                  aria-checked="false"
-                >
-                  Kính gửi
-                </button>
+
+                <div id="salutationMenu" class="salutation-menu" role="listbox" aria-label="Danh sách lời chào">
+                  <button
+                    type="button"
+                    class="salutation-option active"
+                    role="option"
+                    aria-selected="true"
+                    data-salutation="Thân gửi"
+                  >
+                    <span class="salutation-opt-text">
+                      <strong>Thân gửi</strong>
+                      <small>Bạn bè, người thân</small>
+                    </span>
+                    <span class="salutation-check" aria-hidden="true">✓</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="salutation-option"
+                    role="option"
+                    aria-selected="false"
+                    data-salutation="Kính gửi"
+                  >
+                    <span class="salutation-opt-text">
+                      <strong>Kính gửi</strong>
+                      <small>Thầy cô, cấp trên</small>
+                    </span>
+                    <span class="salutation-check" aria-hidden="true">✓</span>
+                  </button>
+                </div>
               </div>
+
+              <span class="combo-divider" aria-hidden="true"></span>
+
+              <input
+                type="text"
+                id="recipient_name"
+                name="recipient_name"
+                class="combo-text-input"
+                placeholder="VD: Minh Anh"
+                maxlength="80"
+                required
+              />
             </div>
-            <input
-              type="text"
-              id="recipient_name"
-              name="recipient_name"
-              class="glass-input"
-              placeholder="VD: Minh Anh"
-              maxlength="80"
-              required
-            />
           </div>
 
           <div class="field-group">

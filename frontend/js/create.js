@@ -6,6 +6,10 @@ const API_URL =
 
 // Khởi tạo các phần tử DOM
 const form = document.getElementById("createCardForm");
+const recipientCombo = document.getElementById("recipientCombo");
+const salutationDropdown = document.getElementById("salutationDropdown");
+const salutationTrigger = document.getElementById("salutationTrigger");
+const salutationLabel = document.getElementById("salutationLabel");
 const recipientNameEl = document.getElementById("recipient_name");
 const titleEl = document.getElementById("title");
 const messageEl = document.getElementById("message");
@@ -64,16 +68,50 @@ messageEl.addEventListener("input", () => {
   charCountEl.textContent = `${messageEl.value.length} / 1200`;
 });
 
-// 3. Chọn nhanh tiêu đề gợi ý & chuyển đổi lời chào (Thân gửi / Kính gửi)
-document.querySelectorAll(".salutation-pill").forEach((pill) => {
-  pill.addEventListener("click", () => {
-    selectedSalutation = pill.dataset.salutation || "Thân gửi";
-    document.querySelectorAll(".salutation-pill").forEach((btn) => {
-      const isSelected = btn === pill;
+// 3. Dropdown Liquid Glass chọn lời chào (Thân gửi / Kính gửi) & gợi ý tiêu đề
+function closeSalutationMenu() {
+  salutationDropdown.classList.remove("is-open");
+  recipientCombo.classList.remove("is-menu-open");
+  salutationTrigger.setAttribute("aria-expanded", "false");
+}
+
+function toggleSalutationMenu() {
+  const willOpen = !salutationDropdown.classList.contains("is-open");
+  salutationDropdown.classList.toggle("is-open", willOpen);
+  recipientCombo.classList.toggle("is-menu-open", willOpen);
+  salutationTrigger.setAttribute("aria-expanded", String(willOpen));
+}
+
+salutationTrigger.addEventListener("click", (e) => {
+  e.stopPropagation();
+  toggleSalutationMenu();
+});
+
+document.querySelectorAll(".salutation-option").forEach((option) => {
+  option.addEventListener("click", (e) => {
+    e.stopPropagation();
+    selectedSalutation = option.dataset.salutation || "Thân gửi";
+    salutationLabel.textContent = selectedSalutation;
+    document.querySelectorAll(".salutation-option").forEach((btn) => {
+      const isSelected = btn === option;
       btn.classList.toggle("active", isSelected);
-      btn.setAttribute("aria-checked", String(isSelected));
+      btn.setAttribute("aria-selected", String(isSelected));
     });
+    closeSalutationMenu();
+    recipientNameEl.focus();
   });
+});
+
+document.addEventListener("click", (e) => {
+  if (!salutationDropdown.contains(e.target)) {
+    closeSalutationMenu();
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeSalutationMenu();
+  }
 });
 
 document.querySelectorAll(".chip-btn").forEach((chip) => {

@@ -241,8 +241,10 @@ html, body {
 }
 
 .form-row {
+  position: relative;
+  z-index: 30;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.15fr 0.85fr;
   gap: 16px;
 }
 
@@ -264,38 +266,196 @@ html, body {
   padding-left: 2px;
 }
 
-.salutation-switch {
+/* Khung nhập người nhận kết hợp Dropdown lời chào Liquid Glass */
+.recipient-combo {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  border-radius: 16px;
+  box-shadow:
+    inset 0 2px 4px rgba(176, 92, 46, 0.05),
+    inset 0 1px 1px rgba(255, 255, 255, 0.85),
+    0 2px 8px rgba(182, 84, 34, 0.03);
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.recipient-combo:focus-within,
+.recipient-combo.is-menu-open {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(242, 128, 70, 0.75);
+  box-shadow:
+    0 0 0 4px rgba(255, 153, 102, 0.18),
+    inset 0 1px 2px rgba(255, 255, 255, 0.95);
+}
+
+.salutation-dropdown {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+}
+
+.salutation-trigger {
   display: inline-flex;
   align-items: center;
-  padding: 2px;
-  border-radius: 999px;
-  background: rgba(255, 238, 226, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.82);
-  box-shadow: inset 0 1px 3px rgba(176, 86, 38, 0.08);
-  gap: 2px;
-}
-
-.salutation-pill {
-  font-family: var(--font-sans);
-  font-size: 0.73rem;
-  font-weight: 600;
-  color: var(--ink-secondary);
-  background: transparent;
+  gap: 6px;
+  padding: 0 12px 0 14px;
   border: none;
-  border-radius: 999px;
-  padding: 3px 10px;
+  border-radius: 15px 0 0 15px;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #b84416;
   cursor: pointer;
-  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.salutation-pill:hover {
+.salutation-trigger:hover {
+  background: rgba(255, 232, 216, 0.48);
+  color: #9c350d;
+}
+
+.salutation-chevron {
+  width: 15px;
+  height: 15px;
+  opacity: 0.78;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.salutation-dropdown.is-open .salutation-chevron {
+  transform: rotate(180deg);
+}
+
+.combo-divider {
+  width: 1px;
+  align-self: center;
+  height: 22px;
+  background: rgba(212, 134, 90, 0.28);
+  flex-shrink: 0;
+}
+
+.combo-text-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 13px 14px 13px 12px;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  color: var(--ink-primary);
+  outline: none;
+  border-radius: 0 15px 15px 0;
+}
+
+.combo-text-input::placeholder {
+  color: var(--ink-muted);
+  opacity: 0.82;
+}
+
+/* Menu thả xuống (Floating Liquid Glass Popover) */
+.salutation-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  min-width: 196px;
+  padding: 6px;
+  border-radius: 18px;
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 246, 239, 0.92) 100%
+  );
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 18px 42px -8px rgba(145, 62, 22, 0.24),
+    0 6px 16px -4px rgba(145, 62, 22, 0.1),
+    inset 0 1.5px 2px rgba(255, 255, 255, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px) scale(0.96);
+  transform-origin: top left;
+  transition:
+    opacity 0.22s ease,
+    transform 0.26s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0.22s;
+}
+
+.salutation-dropdown.is-open .salutation-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.salutation-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.salutation-option:hover {
+  background: rgba(255, 232, 214, 0.55);
+}
+
+.salutation-option.active {
+  background: linear-gradient(135deg, rgba(255, 234, 218, 0.85), rgba(255, 222, 198, 0.65));
+}
+
+.salutation-opt-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.salutation-opt-text strong {
+  font-size: 0.88rem;
+  font-weight: 700;
   color: var(--ink-primary);
 }
 
-.salutation-pill.active {
-  background: #ffffff;
-  color: #c94e1c;
-  box-shadow: 0 2px 7px rgba(186, 88, 38, 0.14);
+.salutation-option.active .salutation-opt-text strong {
+  color: #bf4515;
+}
+
+.salutation-opt-text small {
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.salutation-check {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #d4511e;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.18s ease, transform 0.2s ease;
+}
+
+.salutation-option.active .salutation-check {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .required-mark {
