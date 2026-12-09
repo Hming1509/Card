@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liquid Glass Greeting Card</title>
+  <script>
+    if (window.location.search.includes("id=") || window.location.hash.length > 1) {
+      window.location.replace("./card.html" + window.location.search + window.location.hash);
+    } else {
+      window.location.replace("./create.html");
+    }
+  </script>
+</head>
+<body></body>
+</html>

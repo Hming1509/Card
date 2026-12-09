@@ -735,37 +735,67 @@ html, body {
   border-radius: 999px;
 }
 
+.sealed-ticket {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 16px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(232, 168, 132, 0.36);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.95);
+}
+
+.sealed-ticket-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  background: linear-gradient(135deg, #fff1e6 0%, #ffd9be 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  flex-shrink: 0;
+}
+
+.sealed-ticket-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.sealed-ticket-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-bottom: 2px;
+}
+
+.sealed-ticket-sub {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  line-height: 1.4;
+}
+
 .link-copy-row {
   display: flex;
   gap: 10px;
   align-items: stretch;
 }
 
-.generated-url-input {
-  flex: 1;
-  min-width: 0;
-  padding: 11px 14px;
-  border-radius: 13px;
-  border: 1px solid rgba(226, 168, 135, 0.45);
-  background: rgba(255, 255, 255, 0.88);
-  font-family: var(--font-sans);
-  font-size: 0.86rem;
-  color: var(--ink-primary);
-  outline: none;
-}
-
 .copy-btn {
-  flex-shrink: 0;
+  flex: 1.35;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  padding: 0 18px;
-  border-radius: 13px;
+  padding: 12px 18px;
+  border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.8);
   background: linear-gradient(135deg, #3b2114 0%, #5c3420 100%);
   color: #ffffff;
   font-family: var(--font-sans);
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.22s ease;
@@ -778,6 +808,35 @@ html, body {
 
 .copy-btn.copied {
   background: linear-gradient(135deg, #278a5b 0%, #1d6f48 100%);
+}
+
+.copy-secondary-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(217, 134, 88, 0.42);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.copy-secondary-btn:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.copy-secondary-btn.copied {
+  background: #eaf7f0;
+  color: #1d6f48;
+  border-color: rgba(29, 111, 72, 0.4);
 }
 
 .result-actions {
