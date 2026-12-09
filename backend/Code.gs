@@ -350,11 +350,17 @@ function sendGreetingCardEmail_(info) {
   const safeDate = escapeHtml_(info.dateStr);
   const safeUrl = escapeHtml_(info.cardUrl);
 
-  const subject = "✨ " + info.senderName + " vừa gửi tặng bạn một tấm thiệp: " + info.title;
+  const subject = info.senderName + " vừa gửi một thông điệp!";
+
+  const hiddenPreheader =
+    '<div style="display:none!important;font-size:1px;color:#FFF5EE;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;">' +
+    new Array(160).join("&#847;&zwnj;&nbsp;&#8199;&#65279; ") +
+    '</div>';
 
   const htmlBody =
     '<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>' +
     '<body style="margin:0;padding:0;background-color:#FFF5EE;font-family:\'Plus Jakarta Sans\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Arial,sans-serif;color:#3D2114;">' +
+    hiddenPreheader +
     '  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:linear-gradient(145deg,#FFF4EC 0%,#FFE4D1 52%,#FFF8F3 100%);padding:40px 16px;">' +
     '    <tr><td align="center">' +
     '      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;background-color:#FFFFFF;border-radius:28px;border:1px solid #FFD8BE;box-shadow:0 20px 50px rgba(186,88,38,0.12);overflow:hidden;">' +
@@ -386,11 +392,7 @@ function sendGreetingCardEmail_(info) {
     '  </table>' +
     '</body></html>';
 
-  const plainTextBody =
-    salutationText + " " + info.recipientName + ",\n\n" +
-    info.senderName + " vừa gửi tặng bạn tấm thiệp \"" + info.title + "\" (" + info.dateStr + ").\n" +
-    "Nhấn vào đường dẫn dưới đây để mở phong bì và đọc lời chúc:\n" +
-    info.cardUrl + "\n";
+  const plainTextBody = "Hãy mở ra và đọc thông điệp nhé 💗\n";
 
   // Gửi trực tiếp qua hộp thư Gmail chính chủ (lưu trong mục Đã gửi & tránh rơi vào Spam)
   GmailApp.sendEmail(
@@ -399,7 +401,7 @@ function sendGreetingCardEmail_(info) {
     plainTextBody,
     {
       htmlBody: htmlBody,
-      name: info.senderName + " (Thiệp Chúc Mừng)"
+      name: info.senderName
     }
   );
 }
