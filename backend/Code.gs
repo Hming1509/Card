@@ -56,8 +56,8 @@ function doPost(e) {
     const payload = JSON.parse(e.postData.contents);
 
     // Chuẩn hóa dữ liệu đầu vào
-    const rawSalutation = String(payload.salutation || "Thân gửi").trim();
-    const salutation = rawSalutation === "Kính gửi" ? "Kính gửi" : "Thân gửi";
+    const rawSalutation = String(payload.salutation || "Thân gửi").trim().slice(0, 40);
+    const salutation = rawSalutation || "Thân gửi";
     const recipientName = String(payload.recipient_name || "").trim();
     const title = String(payload.title || "Lời Chúc Đặc Biệt").trim() || "Lời Chúc Đặc Biệt";
     const message = String(payload.message || "").trim();
@@ -342,7 +342,7 @@ function escapeHtml_(str) {
 }
 
 function sendGreetingCardEmail_(info) {
-  const salutationText = info.salutation === "Kính gửi" ? "Kính gửi" : "Thân gửi";
+  const salutationText = String(info.salutation || "Thân gửi").trim() || "Thân gửi";
   const safeSalutation = escapeHtml_(salutationText);
   const safeRecipient = escapeHtml_(info.recipientName);
   const safeSender = escapeHtml_(info.senderName);
@@ -359,21 +359,25 @@ function sendGreetingCardEmail_(info) {
     '    <tr><td align="center">' +
     '      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;background-color:#FFFFFF;border-radius:28px;border:1px solid #FFD8BE;box-shadow:0 20px 50px rgba(186,88,38,0.12);overflow:hidden;">' +
     '        <tr>' +
-    '          <td style="background:linear-gradient(135deg,#FFAD7A 0%,#F07845 100%);padding:32px 32px 28px;text-align:center;">' +
+    '          <td align="center" style="background:linear-gradient(135deg,#FFAD7A 0%,#F07845 100%);padding:32px 32px 28px;text-align:center;">' +
     '            <h1 style="margin:0 0 8px;font-family:Georgia,\'Times New Roman\',serif;font-size:28px;line-height:1.3;color:#FFFFFF;font-weight:700;">' + safeTitle + '</h1>' +
     '            <p style="margin:0;color:rgba(255,255,255,0.92);font-size:14px;">' + safeDate + '</p>' +
     '          </td>' +
     '        </tr>' +
     '        <tr>' +
-    '          <td style="padding:34px 36px 36px;">' +
+    '          <td align="left" style="padding:34px 36px 36px;text-align:left;">' +
     '            <p style="margin:0 0 12px;font-size:16px;color:#7D5340;text-align:left;">' + safeSalutation + ' <strong style="color:#3D2114;">' + safeRecipient + '</strong>,</p>' +
     '            <p style="margin:0 0 30px;font-size:15px;line-height:1.75;color:#5C3A28;text-align:left;">Bạn vừa nhận được một chiếc phong bì kính lấp lánh mang theo lời chúc đặc biệt từ <strong style="color:#D95F2B;">' + safeSender + '</strong>. Hãy chạm vào nút bên dưới để mở phong bì và đọc trọn vẹn lời nhắn nhé!</p>' +
-    '            <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 auto;">' +
-    '              <tr>' +
-    '                <td align="center" style="border-radius:999px;background:linear-gradient(135deg,#F37A3E 0%,#D9531E 100%);box-shadow:0 10px 24px rgba(217,83,30,0.32);">' +
-    '                  <a href="' + safeUrl + '" target="_blank" style="display:inline-block;padding:15px 36px;font-size:16px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:999px;letter-spacing:0.3px;">✨ Mở Thiệp Ngay</a>' +
-    '                </td>' +
-    '              </tr>' +
+    '            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">' +
+    '              <tr><td align="center">' +
+    '                <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 auto;">' +
+    '                  <tr>' +
+    '                    <td align="center" style="border-radius:999px;background:linear-gradient(135deg,#F37A3E 0%,#D9531E 100%);box-shadow:0 10px 24px rgba(217,83,30,0.32);">' +
+    '                      <a href="' + safeUrl + '" target="_blank" style="display:inline-block;padding:15px 36px;font-size:16px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:999px;letter-spacing:0.3px;">✨ Mở Thiệp Ngay</a>' +
+    '                    </td>' +
+    '                  </tr>' +
+    '                </table>' +
+    '              </td></tr>' +
     '            </table>' +
     '          </td>' +
     '        </tr>' +
