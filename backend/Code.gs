@@ -23,7 +23,7 @@ const SHEET_NAME = "Cards";
 // Múi giờ định dạng cột Timestamp
 const TIMEZONE = "Asia/Ho_Chi_Minh";
 
-// Tiêu đề các cột chuẩn trong Google Sheets (cột 10+ lưu dữ liệu Ảnh kỷ niệm đã nén)
+// Tiêu đề các cột chuẩn trong Google Sheets (cột 10: Lời chào, cột 11+: Ảnh kỷ niệm đã nén)
 const SHEET_HEADERS = [
   "ID",
   "Timestamp",
@@ -34,6 +34,7 @@ const SHEET_HEADERS = [
   "Ký tên",
   "Ngày tháng",
   "Hình thức gửi",
+  "Lời chào",
   "Ảnh kỷ niệm"
 ];
 
@@ -55,6 +56,8 @@ function doPost(e) {
     const payload = JSON.parse(e.postData.contents);
 
     // Chuẩn hóa dữ liệu đầu vào
+    const rawSalutation = String(payload.salutation || "Thân gửi").trim();
+    const salutation = rawSalutation === "Kính gửi" ? "Kính gửi" : "Thân gửi";
     const recipientName = String(payload.recipient_name || "").trim();
     const title = String(payload.title || "Lời Chúc Đặc Biệt").trim() || "Lời Chúc Đặc Biệt";
     const message = String(payload.message || "").trim();
@@ -116,7 +119,8 @@ function doPost(e) {
       message,
       senderName,
       dateStr,
-      deliveryLabel
+      deliveryLabel,
+      salutation
     ].concat(imageChunks));
 
     // Đảm bảo cột ID và Ngày tháng giữ định dạng văn bản thuần
@@ -127,6 +131,7 @@ function doPost(e) {
     // Nếu chọn hình thức Gửi qua Email -> Gửi email HTML thiết kế đẹp
     if (deliveryMethod === "email") {
       sendGreetingCardEmail_({
+        salutation: salutation,
         recipientEmail: recipientEmail,
         recipientName: recipientName,
         senderName: senderName,
@@ -176,19 +181,30 @@ function doGet(e) {
       });
     }
 
-    // Đọc toàn bộ các cột (bao gồm các cột lưu mảnh dữ liệu Ảnh kỷ niệm từ cột 10 trở đi)
-    const totalCols = Math.max(10, sheet.getLastColumn());
+    // Đọc toàn bộ các cột (tương thích ngược cả dòng cũ lưu ảnh ở cột 10 lẫn dòng mới có cột Lời chào ở cột 10)
+    const totalCols = Math.max(11, sheet.getLastColumn());
     const rows = sheet.getRange(2, 1, lastRow - 1, totalCols).getDisplayValues();
     const targetIdUpper = cardId.toUpperCase();
 
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
       if (String(row[0]).trim().toUpperCase() === targetIdUpper) {
-        const imageData = row.length > 9 ? row.slice(9).join("").trim() : "";
+        let salutation = "Thân gửi";
+        let imageData = "";
+        if (row.length > 9) {
+          const col10 = String(row[9] || "").trim();
+          if (/^data:image\//i.test(col10)) {
+            imageData = row.slice(9).join("").trim();
+          } else {
+            salutation = col10 || "Thân gửi";
+            imageData = row.length > 10 ? row.slice(10).join("").trim() : "";
+          }
+        }
         return createJsonResponse_({
           status: "success",
           data: {
             id: row[0],
+            salutation: salutation,
             recipient_name: row[2],
             title: row[4],
             message: row[5],
@@ -326,6 +342,8 @@ function escapeHtml_(str) {
 }
 
 function sendGreetingCardEmail_(info) {
+  const salutationText = info.salutation === "Kính gửi" ? "Kính gửi" : "Thân gửi";
+  const safeSalutation = escapeHtml_(salutationText);
   const safeRecipient = escapeHtml_(info.recipientName);
   const safeSender = escapeHtml_(info.senderName);
   const safeTitle = escapeHtml_(info.title);
@@ -348,7 +366,7 @@ function sendGreetingCardEmail_(info) {
     '        </tr>' +
     '        <tr>' +
     '          <td style="padding:34px 36px 36px;">' +
-    '            <p style="margin:0 0 12px;font-size:16px;color:#7D5340;text-align:left;">Thân gửi <strong style="color:#3D2114;">' + safeRecipient + '</strong>,</p>' +
+    '            <p style="margin:0 0 12px;font-size:16px;color:#7D5340;text-align:left;">' + safeSalutation + ' <strong style="color:#3D2114;">' + safeRecipient + '</strong>,</p>' +
     '            <p style="margin:0 0 30px;font-size:15px;line-height:1.75;color:#5C3A28;text-align:left;">Bạn vừa nhận được một chiếc phong bì kính lấp lánh mang theo lời chúc đặc biệt từ <strong style="color:#D95F2B;">' + safeSender + '</strong>. Hãy chạm vào nút bên dưới để mở phong bì và đọc trọn vẹn lời nhắn nhé!</p>' +
     '            <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 auto;">' +
     '              <tr>' +
@@ -365,7 +383,7 @@ function sendGreetingCardEmail_(info) {
     '</body></html>';
 
   const plainTextBody =
-    "Thân gửi " + info.recipientName + ",\n\n" +
+    salutationText + " " + info.recipientName + ",\n\n" +
     info.senderName + " vừa gửi tặng bạn tấm thiệp \"" + info.title + "\" (" + info.dateStr + ").\n" +
     "Nhấn vào đường dẫn dưới đây để mở phong bì và đọc lời chúc:\n" +
     info.cardUrl + "\n";

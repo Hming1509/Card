@@ -43,9 +43,31 @@
         <!-- Hàng 1: Người nhận & Ngày tháng -->
         <div class="form-row">
           <div class="field-group">
-            <label class="field-label" for="recipient_name">
-              <span>Tên người nhận <span class="required-mark">*</span></span>
-            </label>
+            <div class="field-label">
+              <label for="recipient_name">
+                <span>Tên người nhận <span class="required-mark">*</span></span>
+              </label>
+              <div class="salutation-switch" role="radiogroup" aria-label="Chọn lời chào mở đầu">
+                <button
+                  type="button"
+                  class="salutation-pill active"
+                  data-salutation="Thân gửi"
+                  role="radio"
+                  aria-checked="true"
+                >
+                  Thân gửi
+                </button>
+                <button
+                  type="button"
+                  class="salutation-pill"
+                  data-salutation="Kính gửi"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  Kính gửi
+                </button>
+              </div>
+            </div>
             <input
               type="text"
               id="recipient_name"
