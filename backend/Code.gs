@@ -220,9 +220,10 @@ function doGet(e) {
  */
 function setupAndAuthorize() {
   const sheet = getOrCreateSheet_();
+  const aliases = GmailApp.getAliases();
   const quota = MailApp.getRemainingDailyQuota();
   Logger.log("✅ Khởi tạo bảng tính thành công: " + sheet.getName());
-  Logger.log("✅ Quyền gửi Email đã sẵn sàng! Hạn mức còn lại hôm nay: " + quota + " email.");
+  Logger.log("✅ Đã cấp quyền GmailApp thành công (" + aliases.length + " alias). Hạn mức còn lại hôm nay: " + quota + " email.");
 }
 
 /* ============================================================================
@@ -369,13 +370,16 @@ function sendGreetingCardEmail_(info) {
     "Nhấn vào đường dẫn dưới đây để mở phong bì và đọc lời chúc:\n" +
     info.cardUrl + "\n";
 
-  MailApp.sendEmail({
-    to: info.recipientEmail,
-    subject: subject,
-    body: plainTextBody,
-    htmlBody: htmlBody,
-    name: info.senderName + " (Thiệp Chúc Mừng)"
-  });
+  // Gửi trực tiếp qua hộp thư Gmail chính chủ (lưu trong mục Đã gửi & tránh rơi vào Spam)
+  GmailApp.sendEmail(
+    info.recipientEmail,
+    subject,
+    plainTextBody,
+    {
+      htmlBody: htmlBody,
+      name: info.senderName + " (Thiệp Chúc Mừng)"
+    }
+  );
 }
 
 function createJsonResponse_(payload) {
