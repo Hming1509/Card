@@ -1,0 +1,865 @@
+:root {
+  --bg-base: #fff6f0;
+  --ink-primary: #381d10;
+  --ink-body: #4b2a19;
+  --ink-secondary: #835844;
+  --glass-border: rgba(255, 255, 255, 0.48);
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-script: 'Dancing Script', cursive;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Kích thước phong bì & bán kính góc bo đồng bộ chính xác với SVG (24 / 380) */
+  --env-w: min(86vw, 380px);
+  --env-h: calc(var(--env-w) * 0.663158);
+  --env-r: calc(var(--env-w) * 0.063158);
+
+  /* Biến điều khiển nghiêng 3D khi hover phong bì */
+  --rx: 0deg;
+  --ry: 0deg;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  color: var(--ink-primary);
+  background-color: var(--bg-base);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* =========================================================================
+   FLUID MESH GRADIENT / AURORA BACKGROUND (PASTEL ORANGE)
+   ========================================================================= */
+.aurora-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 18%, #ffe5d1 0%, transparent 50%),
+    radial-gradient(circle at 80% 22%, #ffd2b3 0%, transparent 48%),
+    radial-gradient(circle at 50% 82%, #ffead9 0%, transparent 55%),
+    linear-gradient(145deg, #fff8f3 0%, #ffebe0 52%, #fff5ed 100%);
+}
+
+.aurora-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(74px);
+  opacity: 0.76;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.orb-1 {
+  width: min(65vw, 640px);
+  height: min(65vw, 640px);
+  top: -15%;
+  left: -10%;
+  background: radial-gradient(circle, #ffb085 0%, #ffd8be 65%, transparent 100%);
+  animation: orbMove1 25s ease-in-out infinite alternate;
+}
+
+.orb-2 {
+  width: min(58vw, 560px);
+  height: min(58vw, 560px);
+  bottom: -16%;
+  right: -10%;
+  background: radial-gradient(circle, #ff9f6e 0%, #ffd0ab 62%, transparent 100%);
+  animation: orbMove2 29s ease-in-out infinite alternate;
+}
+
+.orb-3 {
+  width: min(46vw, 450px);
+  height: min(46vw, 450px);
+  top: 32%;
+  left: 50%;
+  background: radial-gradient(circle, #ffd7a6 0%, #ffc1a1 64%, transparent 100%);
+  animation: orbMove3 21s ease-in-out infinite alternate;
+}
+
+@keyframes orbMove1 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6vw, 5vh, 0) scale(1.1); }
+  100% { transform: translate3d(-3vw, 8vh, 0) scale(0.95); }
+}
+
+@keyframes orbMove2 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-7vw, -5vh, 0) scale(1.08); }
+  100% { transform: translate3d(4vw, -8vh, 0) scale(0.94); }
+}
+
+@keyframes orbMove3 {
+  0% { transform: translate3d(-25%, -10%, 0) scale(0.95); }
+  100% { transform: translate3d(-5%, 12%, 0) scale(1.12); }
+}
+
+.aurora-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Canvas bắn hạt sáng Sparkles & Confetti (60fps) */
+#fxCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 45;
+  pointer-events: none;
+}
+
+/* =========================================================================
+   STAGE CHÍNH & LOADING KÍNH MỜ
+   ========================================================================= */
+.stage {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  perspective: 1400px;
+}
+
+.glass-loader {
+  position: absolute;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 32px 42px;
+  border-radius: 28px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.58), rgba(255, 244, 236, 0.34));
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 24px 56px rgba(182, 84, 34, 0.14),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 6px rgba(255, 218, 194, 0.4);
+  transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s;
+}
+
+.glass-loader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.94);
+  pointer-events: none;
+}
+
+.loader-orb {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #ffffff 0%, #ffc7a1 55%, #f08249 100%);
+  box-shadow:
+    0 0 28px rgba(242, 130, 73, 0.45),
+    inset 0 2px 4px rgba(255, 255, 255, 0.9);
+  animation: pulseOrb 1.8s ease-in-out infinite;
+}
+
+.loader-orb::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  border-top-color: #ec753b;
+  animation: spinRing 1.15s linear infinite;
+}
+
+.loader-text {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  letter-spacing: 0.02em;
+}
+
+@keyframes pulseOrb {
+  0%, 100% { transform: scale(0.95); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes spinRing {
+  to { transform: rotate(360deg); }
+}
+
+/* Khung thông báo lỗi / xem thử mẫu nếu thiếu ID */
+.fallback-panel {
+  display: none;
+  position: relative;
+  z-index: 55;
+  max-width: 430px;
+  text-align: center;
+  padding: 34px 30px;
+  border-radius: 28px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.64), rgba(255, 245, 238, 0.4));
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 24px 56px rgba(182, 84, 34, 0.14),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.9);
+}
+
+.fallback-panel.is-visible {
+  display: block;
+  animation: fadeUp 0.45s ease both;
+}
+
+.fallback-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  margin-bottom: 10px;
+  color: var(--ink-primary);
+}
+
+.fallback-desc {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+  margin-bottom: 22px;
+}
+
+.demo-btn {
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: linear-gradient(135deg, #f58446 0%, #dc5521 100%);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(220, 85, 33, 0.28);
+  transition: transform 0.2s ease;
+}
+
+.demo-btn:hover {
+  transform: translateY(-2px);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================================================
+   KHÔNG GIAN 3D ĐỒNG NHẤT (PHONG BÌ + 1 TỜ THIỆP DUY NHẤT)
+   Các lớp phong bì và tờ thiệp là anh em trực tiếp trong .card-experience
+   để tờ thiệp nằm thật bên trong túi kính (z-index: 2) rồi bay thẳng ra
+   trước mặt (z-index: 30) trong 1 chuyển động liền mạch không ngắt quãng.
+   ========================================================================= */
+.card-experience {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  perspective: 1400px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.55s ease, visibility 0.55s;
+}
+
+.card-experience.is-ready {
+  opacity: 1;
+  visibility: visible;
+}
+
+.card-experience > * {
+  grid-area: 1 / 1;
+}
+
+/* Lớp chung cho mọi thành phần của chiếc phong bì */
+.env-layer {
+  position: relative;
+  width: var(--env-w);
+  height: var(--env-h);
+  pointer-events: none;
+  will-change: transform, opacity, filter;
+  transform:
+    translate3d(0, var(--float-y, 0px), 0)
+    rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
+}
+
+/* 1. Mặt lưng kính mờ của phong bì (z-index: 1) */
+.env-back-layer {
+  z-index: 1;
+  border-radius: var(--env-r);
+  background: linear-gradient(
+    160deg,
+    rgba(255, 246, 238, 0.62) 0%,
+    rgba(255, 212, 182, 0.44) 100%
+  );
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 26px 56px -12px rgba(175, 76, 26, 0.22),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.82),
+    inset 0 -10px 26px rgba(235, 134, 78, 0.16);
+}
+
+/* Bóng đổ mềm bên dưới đáy phong bì */
+.env-back-layer::after {
+  content: "";
+  position: absolute;
+  left: 11%;
+  right: 11%;
+  bottom: -34px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(176, 78, 30, 0.22) 0%, transparent 72%);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+/* 3. Mặt trước phong bì (z-index: 3 - nằm đè lên tờ thiệp khi thiệp ở trong túi) */
+.env-front-layer {
+  z-index: 3;
+  border-radius: var(--env-r);
+  overflow: hidden;
+  /* Viền sáng mảnh & đổ bóng trong Liquid Glass */
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.88),
+    inset 0 -2px 6px rgba(255, 210, 180, 0.48),
+    inset 0 0 22px rgba(255, 255, 255, 0.22);
+}
+
+.env-front-frost {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0% 0%, 50% 51%, 100% 0%, 100% 100%, 0% 100%);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  pointer-events: none;
+}
+
+.env-front-layer svg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Vệt sáng lướt qua mặt kính khi hover */
+.env-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--env-r);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.env-sheen::before {
+  content: "";
+  position: absolute;
+  top: -45%;
+  left: -130%;
+  width: 62%;
+  height: 190%;
+  transform: rotate(24deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.56) 50%,
+    transparent 100%
+  );
+  transition: left 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-experience.is-hovered .env-sheen::before {
+  left: 155%;
+}
+
+/* 4. Lớp chứa nắp phong bì lật 3D (z-index: 5 khi đóng -> hạ xuống 1 khi mở) */
+.env-flap-layer {
+  z-index: 5;
+  transform-style: preserve-3d;
+}
+
+.env-flap-layer.is-behind {
+  z-index: 1;
+}
+
+.env-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 57.5%;
+  /* Bản lề nằm đúng trên đường viền cong phía trên, không thừa tai nhọn 2 bên */
+  transform-origin: 50% 1px;
+  transform-style: preserve-3d;
+  transform: rotateX(0deg);
+  will-change: transform;
+  transition: transform 0.6s cubic-bezier(0.32, 0.94, 0.6, 1);
+  filter: drop-shadow(0 7px 14px rgba(172, 76, 28, 0.13));
+}
+
+.env-flap.is-open {
+  transform: rotateX(180deg);
+}
+
+.env-flap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* 5. Con dấu sáp pha lê phát sáng (z-index: 7) */
+.env-seal-layer {
+  z-index: 7;
+}
+
+.env-seal {
+  position: absolute;
+  top: 53.5%;
+  left: 50%;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  transform: translate3d(-50%, -50%, 4px) scale(1);
+  background: radial-gradient(
+    circle at 32% 28%,
+    #fff6ee 0%,
+    #ffb380 38%,
+    #eb6b34 78%,
+    #c84919 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 0 24px rgba(242, 114, 56, 0.6),
+    0 8px 18px rgba(168, 62, 18, 0.26),
+    inset 0 2px 4px rgba(255, 255, 255, 0.92),
+    inset 0 -3px 6px rgba(142, 42, 8, 0.36);
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  will-change: transform, opacity;
+  animation: sealGlow 2.6s ease-in-out infinite;
+  transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.env-seal svg {
+  width: 23px;
+  height: 23px;
+  filter: drop-shadow(0 1px 2px rgba(130, 38, 6, 0.35));
+}
+
+.env-seal.is-hidden {
+  opacity: 0;
+  transform: translate3d(-50%, -50%, 4px) scale(0.48);
+  animation: none;
+}
+
+@keyframes sealGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 20px rgba(242, 114, 56, 0.5),
+      0 8px 18px rgba(168, 62, 18, 0.25),
+      inset 0 2px 4px rgba(255, 255, 255, 0.92);
+  }
+  50% {
+    box-shadow:
+      0 0 34px rgba(255, 138, 76, 0.85),
+      0 10px 22px rgba(168, 62, 18, 0.32),
+      inset 0 2px 5px rgba(255, 255, 255, 0.98);
+  }
+}
+
+/* Vùng tương tác click/hover trên phong bì khi đang đóng */
+.envelope-hit-area {
+  position: relative;
+  z-index: 12;
+  width: var(--env-w);
+  height: var(--env-h);
+  border-radius: var(--env-r);
+  cursor: pointer;
+  outline: none;
+  transform: translate3d(0, var(--float-y, 0px), 0);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.envelope-hit-area.is-disabled {
+  pointer-events: none;
+  cursor: default;
+}
+
+/* Dòng chữ "Gửi [Tên người nhận] - Chạm để mở thư" */
+.envelope-prompt {
+  position: relative;
+  z-index: 12;
+  align-self: center;
+  transform: translate3d(0, calc(var(--env-h) * 0.5 + 46px), 0);
+  padding: 11px 24px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 10px 26px rgba(182, 84, 34, 0.1),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.95);
+  font-size: clamp(0.86rem, 2.5vw, 0.96rem);
+  font-weight: 500;
+  color: var(--ink-secondary);
+  text-align: center;
+  max-width: 92vw;
+  cursor: pointer;
+  transition: opacity 0.28s ease;
+}
+
+.envelope-prompt strong {
+  color: var(--ink-primary);
+  font-weight: 700;
+}
+
+.envelope-prompt.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* =========================================================================
+   2. TỜ THIỆP DUY NHẤT (NẰM TRONG PHONG BÌ -> RÚT LÊN -> BAY TỚI TRƯỚC MẶT)
+   ========================================================================= */
+.reading-card {
+  position: relative;
+  z-index: 2; /* Ban đầu nằm giữa lưng phong bì (1) và mặt trước phong bì (3) */
+  width: min(92vw, 530px);
+  max-height: min(84dvh, 660px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px;
+  padding: 38px 36px 32px;
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.93) 0%,
+    rgba(255, 250, 246, 0.89) 55%,
+    rgba(255, 245, 238, 0.92) 100%
+  );
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 28px 72px -12px rgba(145, 62, 22, 0.24),
+    0 10px 26px -8px rgba(145, 62, 22, 0.12),
+    inset 0 2px 3px rgba(255, 255, 255, 1),
+    inset 0 -2px 8px rgba(255, 214, 186, 0.42);
+  transform-origin: 50% 50%;
+  will-change: transform, opacity, clip-path;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.reading-card.is-interactive {
+  pointer-events: auto;
+  user-select: text;
+}
+
+/* Khung viền mảnh ánh vàng cam sang trọng bên trong tờ thiệp */
+.reading-card::before {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border-radius: 20px;
+  border: 1px solid rgba(232, 158, 114, 0.28);
+  pointer-events: none;
+}
+
+/* Nút Đóng (Icon X) để cất ngược tờ thiệp vào lại phong bì */
+.close-card-btn {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 4;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 166, 128, 0.4);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink-secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(168, 76, 28, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.24s ease, background-color 0.24s ease, color 0.24s ease;
+}
+
+.reading-card.is-interactive .close-card-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.close-card-btn:hover {
+  background: #fff2ea;
+  color: #c84919;
+  transform: rotate(90deg) scale(1.06);
+}
+
+.close-card-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Phần đầu thiệp: Tiêu đề ở trên, Thân gửi nằm ngay bên dưới Tiêu đề */
+.card-header {
+  text-align: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(232, 166, 128, 0.24);
+  flex-shrink: 0;
+}
+
+.card-sparkle-ornament {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #d66832;
+  margin-bottom: 10px;
+}
+
+.card-main-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.58rem, 4.3vw, 2.12rem);
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.26;
+  background: linear-gradient(135deg, #3c1e10 0%, #b54518 65%, #df6b35 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding: 0 18px;
+}
+
+.card-recipient-line {
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  margin-top: 12px;
+  margin-bottom: 0;
+  text-align: left;
+  margin: 0 6px;
+}
+
+.card-recipient-line strong {
+  color: var(--ink-primary);
+  font-weight: 700;
+}
+
+/* Phần nội dung lời chúc */
+.card-body-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 6px 16px;
+  margin: 2px 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(224, 138, 92, 0.45) transparent;
+}
+
+.card-body-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.card-body-scroll::-webkit-scrollbar-thumb {
+  background: rgba(224, 138, 92, 0.45);
+  border-radius: 999px;
+}
+
+.card-message-text {
+  font-family: var(--font-sans);
+  font-size: clamp(0.98rem, 2.5vw, 1.05rem);
+  line-height: 1.82;
+  color: var(--ink-body);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Khung ảnh kỷ niệm nằm ngay bên trong phần nội dung thư */
+.card-memory-wrap {
+  display: none;
+  justify-content: center;
+  margin: 18px 0 4px;
+}
+
+.card-memory-wrap.has-photo {
+  display: flex;
+}
+
+.card-memory-polaroid {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding: 8px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid rgba(232, 166, 128, 0.34);
+  box-shadow:
+    0 14px 30px -8px rgba(145, 62, 22, 0.18),
+    inset 0 1px 1px rgba(255, 255, 255, 1);
+  transform: rotate(-0.8deg);
+  cursor: zoom-in;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+
+.card-memory-polaroid:hover {
+  transform: rotate(0deg) scale(1.015);
+  box-shadow: 0 18px 36px -8px rgba(145, 62, 22, 0.24);
+}
+
+.card-memory-img {
+  display: block;
+  max-width: 100%;
+  max-height: 235px;
+  width: auto;
+  height: auto;
+  border-radius: 12px;
+  object-fit: contain;
+}
+
+/* Lightbox kính mờ khi chạm phóng to ảnh kỷ niệm */
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(42, 20, 10, 0.56);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  opacity: 0;
+  visibility: hidden;
+  cursor: zoom-out;
+  transition: opacity 0.28s ease, visibility 0.28s;
+}
+
+.photo-lightbox.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.photo-lightbox-img {
+  max-width: min(92vw, 860px);
+  max-height: 86dvh;
+  border-radius: 20px;
+  border: 6px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.38);
+  transform: scale(0.94);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.photo-lightbox.is-open .photo-lightbox-img {
+  transform: scale(1);
+}
+
+/* Phần chân thiệp: Ngày tháng & Chữ ký viết tay */
+.card-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(232, 166, 128, 0.24);
+  flex-shrink: 0;
+}
+
+.card-date-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.card-meta-caption {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #a87d68;
+  font-weight: 600;
+}
+
+.card-date-value {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.card-signature-block {
+  text-align: right;
+}
+
+.card-signature-name {
+  font-family: var(--font-script);
+  font-size: clamp(1.55rem, 4vw, 1.95rem);
+  font-weight: 700;
+  color: #c54b1b;
+  line-height: 1.2;
+}
+
+/* =========================================================================
+   RESPONSIVE TRÊN MOBILE
+   ========================================================================= */
+@media (max-width: 560px) {
+  .reading-card {
+    padding: 30px 22px 24px;
+    border-radius: 24px;
+    max-height: 85dvh;
+  }
+
+  .reading-card::before {
+    inset: 8px;
+    border-radius: 17px;
+  }
+
+  .close-card-btn {
+    top: 13px;
+    right: 13px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .card-main-title {
+    padding: 0 12px;
+  }
+
+  .card-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .card-date-block {
+    align-items: flex-start;
+  }
+}
