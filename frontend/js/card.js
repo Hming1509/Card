@@ -492,6 +492,7 @@ function getSampleCardData() {
   const mm = String(today.getMonth() + 1).padStart(2, "0");
   const yyyy = today.getFullYear();
   return {
+    salutation: "Thân gửi",
     recipient_name: "Minh Anh",
     title: "Chúc Mừng Ngày Thật Rực Rỡ",
     message:
