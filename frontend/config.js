@@ -7,5 +7,5 @@
  * vào đúng 1 dòng `API_URL` bên dưới — cả `create.html` và `card.html` sẽ tự nhận!
  */
 window.APP_CONFIG = {
-  API_URL: "https://script.google.com/macros/s/AKfycbyX-k8t-Ce_uqaz51HIzEO2iF4Dr_RqJSFg5XKrILPXmyo2xThneXfRPRlGt1uIWO8H/exec"
+  API_URL: "https://script.google.com/macros/s/AKfycbwkvRkfHB-CfSOrxMq7CFfYwQMQTSluprl6AmDNIA7CvS2MXGNZyKfK2WTi5dOOxout0g/exec"
 };
