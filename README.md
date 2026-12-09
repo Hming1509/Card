@@ -7,9 +7,9 @@ Hệ thống web thiệp chúc mừng tương tác phong cách **Liquid Glass (K
 ## Đường dẫn sử dụng nhanh (GitHub Pages)
 
 - **Trang Tạo & Gửi Thiệp (Dành riêng cho bạn):**
-  `https://hming1509.github.io/Congratulation-Card/create/`
+  `https://hming1509.github.io/Card/create/`
 - **Trang Mở Thiệp 3D (Gửi cho người nhận):**
-  `https://hming1509.github.io/Congratulation-Card/?id=XXXXXX`
+  `https://hming1509.github.io/Card/?id=XXXXXX`
   *(Tự động chuyển thanh địa chỉ sang dạng `#thiep-gui-ten-nguoi-nhan` thân thiện và hiển thị Thẻ Xem Trước Open Graph sang trọng trên Zalo / Messenger / Facebook).*
 
 ---
@@ -17,7 +17,7 @@ Hệ thống web thiệp chúc mừng tương tác phong cách **Liquid Glass (K
 ## Cấu trúc dự án (Tách biệt Front-end & Back-end)
 
 ```text
-Congratulation-Card/
+Card/
 ├── index.html                  # Trang mở thiệp 3D ngay tại tên miền gốc (không lộ đuôi .html)
 ├── create/
 │   └── index.html              # Đường dẫn ngắn gọn /create/ cho trang tạo thiệp
@@ -43,7 +43,7 @@ Congratulation-Card/
 
 ## Các nâng cấp làm đẹp & giấu địa chỉ URL
 
-1. **Rút gọn hoàn toàn đường dẫn:** Loại bỏ phần `/liquid-glass-cards/frontend/card.html` dài dòng — link thiệp chỉ còn đúng tên miền gốc `https://hming1509.github.io/Congratulation-Card/?id=XXXXXX` (các link cũ đã gửi vẫn tự động chuyển hướng sang link mới).
+1. **Rút gọn hoàn toàn đường dẫn:** Loại bỏ phần `/liquid-glass-cards/frontend/card.html` dài dòng — link thiệp chỉ còn đúng tên miền gốc `https://hming1509.github.io/Card/?id=XXXXXX` (các link cũ đã gửi vẫn tự động chuyển hướng sang link mới).
 2. **Thẻ xem trước Open Graph trên Zalo / Messenger:** Tự động hiển thị khung thiệp kính cam pastel *"✨ Bạn Có Một Tấm Thiệp Chúc Mừng Đặc Biệt"* kèm ảnh minh họa 1200×630 khi dán link vào khung chat.
 3. **Làm đẹp thanh địa chỉ trình duyệt (`history.replaceState`):** Ngay khi người nhận mở thiệp, đuôi `?id=...` tự động biến thành `#thiep-gui-ten-nguoi-nhan--MÃ` (vẫn hỗ trợ nhấn `F5` tải lại hoặc chia sẻ tiếp 100%).
 4. **Ẩn URL thô trên giao diện Tạo thiệp & Email:** Hộp kết quả trên trang tạo thiệp hiển thị dạng **Thẻ Thiệp Đã Niêm Phong**, hỗ trợ chép **Rich HTML Link** (ẩn hoàn toàn URL dưới dòng chữ khi dán vào Gmail/Docs/Notion) và ẩn dòng link trần cuối Email trong `backend/Code.gs`.
