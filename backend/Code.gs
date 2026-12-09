@@ -15,7 +15,7 @@
 //  đường dẫn card.html gửi lên từ trang create.html của bạn!)
 // ============================================================================
 // Địa chỉ gốc ngắn gọn mở thiệp trên GitHub Pages (không lộ đuôi .html)
-const CARD_PAGE_URL = "https://hming1509.github.io/Congratulation-Card/";
+const CARD_PAGE_URL = "https://hming1509.github.io/Card/";
 
 // Tên tab trang tính lưu dữ liệu trong Google Sheets
 const SHEET_NAME = "Cards";
